@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>だいとくん しんかんせん だいすき！</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: linear-gradient(160deg, #87CEEB 0%, #d0eeff 40%, #b8e8ff 100%);
+      min-height: 100vh;
+      font-family: 'Hiragino Maru Gothic ProN', 'Rounded Mplus 1c', 'BIZ UDPGothic', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+      padding-bottom: 30px;
+    }
+
+    /* 雲 */
+    .cloud {
+      position: fixed;
+      background: white;
+      border-radius: 50px;
+      opacity: 0.75;
+      animation: floatCloud linear infinite;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .cloud::before, .cloud::after {
+      content: '';
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+    }
+    .cloud-1 { width: 140px; height: 45px; top: 6%; animation-duration: 28s; animation-delay: 0s; }
+    .cloud-1::before { width: 70px; height: 70px; top: -35px; left: 18px; }
+    .cloud-1::after { width: 50px; height: 50px; top: -25px; left: 65px; }
+    .cloud-2 { width: 90px; height: 32px; top: 18%; animation-duration: 38s; animation-delay: -12s; }
+    .cloud-2::before { width: 50px; height: 50px; top: -28px; left: 12px; }
+    .cloud-2::after { width: 35px; height: 35px; top: -18px; left: 45px; }
+    .cloud-3 { width: 110px; height: 38px; top: 4%; animation-duration: 32s; animation-delay: -6s; }
+    .cloud-3::before { width: 55px; height: 55px; top: -30px; left: 14px; }
+    .cloud-3::after { width: 40px; height: 40px; top: -20px; left: 55px; }
+
+    @keyframes floatCloud {
+      from { left: -200px; }
+      to { left: 110%; }
+    }
+
+    .header {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: 22px 10px 12px;
+      width: 100%;
+    }
+
+    .title {
+      font-size: clamp(1.6rem, 6.5vw, 3rem);
+      color: #1a5fa8;
+      text-shadow: 3px 3px 0 #fff, 5px 5px 0 #a8d4f5;
+      letter-spacing: 0.04em;
+      font-weight: 900;
+      line-height: 1.25;
+    }
+
+    .subtitle {
+      font-size: clamp(1rem, 3.5vw, 1.3rem);
+      color: #2980b9;
+      margin-top: 6px;
+      font-weight: 700;
+    }
+
+    /* フィルター */
+    .filter-section {
+      position: relative;
+      z-index: 10;
+      width: min(96vw, 720px);
+      margin: 0 auto 12px;
+    }
+
+    .filter-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 6px 4px;
+      scrollbar-width: none;
+    }
+    .filter-scroll::-webkit-scrollbar { display: none; }
+
+    .filter-btn {
+      flex-shrink: 0;
+      padding: 9px 18px;
+      border-radius: 50px;
+      border: 2.5px solid #a8d4f5;
+      background: white;
+      font-size: clamp(0.8rem, 2.8vw, 1rem);
+      font-weight: 700;
+      cursor: pointer;
+      color: #2980b9;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(0,100,200,0.1);
+    }
+    .filter-btn.active {
+      background: linear-gradient(135deg, #1a8fe3, #0d6abf);
+      color: white;
+      border-color: #1a8fe3;
+      box-shadow: 0 4px 14px rgba(26,143,227,0.35);
+    }
+    .filter-btn:active { transform: scale(0.94); }
+
+    /* メインカード */
+    .card-container {
+      position: relative;
+      z-index: 10;
+      width: min(96vw, 720px);
+      margin: 0 auto;
+    }
+
+    .train-card {
+      background: white;
+      border-radius: 28px;
+      box-shadow: 0 12px 45px rgba(0,100,200,0.22), 0 0 0 4px #b8dcf8;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .train-badge {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: 20;
+      padding: 8px 22px;
+      border-radius: 50px;
+      font-size: clamp(1rem, 4vw, 1.5rem);
+      font-weight: 900;
+      color: white;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.2);
+      letter-spacing: 0.05em;
+    }
+
+    .photo-counter {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 20;
+      background: rgba(0,0,0,0.52);
+      color: white;
+      padding: 5px 13px;
+      border-radius: 20px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .image-wrapper {
+      width: 100%;
+      aspect-ratio: 16/10;
+      background: #ddeeff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .train-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity 0.4s ease;
+    }
+    .train-image.loading { opacity: 0; }
+
+    .loading-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #ddeeff;
+      z-index: 5;
+      gap: 15px;
+    }
+    .loading-overlay.hidden { display: none; }
+
+    .train-loader {
+      font-size: 4.5rem;
+      animation: trainMove 0.9s ease-in-out infinite alternate;
+    }
+    @keyframes trainMove {
+      from { transform: translateX(-25px); }
+      to { transform: translateX(25px); }
+    }
+
+    .loading-text {
+      font-size: 1.15rem;
+      color: #2980b9;
+      font-weight: 700;
+    }
+
+    .train-info {
+      padding: 14px 20px 10px;
+      background: linear-gradient(135deg, #f2f9ff, #e5f2ff);
+      border-top: 2px solid #cce4f8;
+    }
+
+    .train-name-ja {
+      font-size: clamp(1.2rem, 5vw, 1.9rem);
+      font-weight: 900;
+      color: #1a5fa8;
+    }
+
+    .train-desc {
+      font-size: clamp(0.82rem, 3vw, 1.05rem);
+      color: #555;
+      margin-top: 4px;
+      line-height: 1.55;
+    }
+
+    .swipe-hint {
+      font-size: 0.82rem;
+      color: #7fb3d3;
+      text-align: center;
+      padding: 6px 10px 2px;
+      font-weight: 700;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 12px;
+      padding: 12px 18px 18px;
+      justify-content: center;
+      align-items: stretch;
+    }
+
+    .btn-next {
+      flex: 1;
+      max-width: 300px;
+      padding: 18px 20px;
+      font-size: clamp(1.2rem, 5vw, 1.65rem);
+      font-weight: 900;
+      border: none;
+      border-radius: 18px;
+      cursor: pointer;
+      background: linear-gradient(135deg, #1a8fe3, #0d6abf);
+      color: white;
+      box-shadow: 0 6px 22px rgba(26,143,227,0.38), 0 0 0 3px rgba(26,143,227,0.18);
+      transition: all 0.15s ease;
+      letter-spacing: 0.05em;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+    }
+    .btn-next:active { transform: scale(0.95) translateY(2px); box-shadow: 0 3px 10px rgba(26,143,227,0.3); }
+
+    .btn-save {
+      padding: 18px 22px;
+      font-size: clamp(1rem, 4vw, 1.35rem);
+      font-weight: 900;
+      border: none;
+      border-radius: 18px;
+      cursor: pointer;
+      background: linear-gradient(135deg, #ff6b9d, #e91e8c);
+      color: white;
+      box-shadow: 0 6px 22px rgba(233,30,140,0.32), 0 0 0 3px rgba(233,30,140,0.18);
+      transition: all 0.15s ease;
+      letter-spacing: 0.05em;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+      white-space: nowrap;
+    }
+    .btn-save:active { transform: scale(0.95) translateY(2px); }
+    .btn-save.saved {
+      background: linear-gradient(135deg, #ff9f43, #e67e22);
+      box-shadow: 0 6px 22px rgba(230,126,34,0.32), 0 0 0 3px rgba(230,126,34,0.18);
+    }
+
+    /* お気に入り */
+    .favorites-section {
+      position: relative;
+      z-index: 10;
+      width: min(96vw, 720px);
+      margin: 14px auto 0;
+    }
+
+    .favorites-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 18px;
+      background: white;
+      border-radius: 20px 20px 0 0;
+      box-shadow: 0 4px 16px rgba(0,100,200,0.13);
+      cursor: pointer;
+      border: 3px solid #ffd700;
+      user-select: none;
+    }
+
+    .favorites-title {
+      font-size: clamp(1rem, 4vw, 1.35rem);
+      font-weight: 900;
+      color: #e67e22;
+    }
+
+    .favorites-count {
+      background: #ffd700;
+      color: #333;
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-weight: 900;
+      font-size: 0.92rem;
+    }
+
+    .favorites-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 8px;
+      padding: 12px;
+      background: white;
+      border-radius: 0 0 20px 20px;
+      box-shadow: 0 4px 16px rgba(0,100,200,0.13);
+      border: 3px solid #ffd700;
+      border-top: none;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+    .favorites-grid.hidden { display: none; }
+
+    .fav-item {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      aspect-ratio: 4/3;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.14);
+      transition: transform 0.15s ease;
+    }
+    .fav-item:active { transform: scale(0.94); }
+    .fav-item img { width: 100%; height: 100%; object-fit: cover; }
+
+    .fav-label {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(transparent, rgba(0,0,0,0.72));
+      color: white;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 10px 4px 4px;
+      text-align: center;
+    }
+
+    .fav-remove {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      background: rgba(220,0,0,0.82);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      font-size: 0.72rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+    }
+
+    .fav-empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      color: #aaa;
+      font-size: 0.92rem;
+      padding: 22px;
+      font-weight: 700;
+    }
+
+    /* トースト */
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(120px);
+      background: linear-gradient(135deg, #2ecc71, #27ae60);
+      color: white;
+      padding: 14px 32px;
+      border-radius: 50px;
+      font-size: 1.05rem;
+      font-weight: 900;
+      box-shadow: 0 8px 28px rgba(46,204,113,0.42);
+      z-index: 1000;
+      transition: transform 0.4s cubic-bezier(0.175,0.885,0.32,1.275);
+      white-space: nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* 線路 */
+    .track-decoration {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 14px;
+      background: repeating-linear-gradient(
+        90deg,
+        #8B7355 0px, #8B7355 32px,
+        transparent 32px, transparent 52px
+      );
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    /* アニメーション */
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(65px) scale(0.94); }
+      to { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    @keyframes slideOut {
+      from { opacity: 1; transform: translateX(0) scale(1); }
+      to { opacity: 0; transform: translateX(-65px) scale(0.94); }
+    }
+    .slide-in { animation: slideIn 0.35s cubic-bezier(0.25,0.46,0.45,0.94) forwards; }
+    .slide-out { animation: slideOut 0.32s cubic-bezier(0.25,0.46,0.45,0.94) forwards; }
+  </style>
+</head>
+<body>
+
+  <div class="cloud cloud-1"></div>
+  <div class="cloud cloud-2"></div>
+  <div class="cloud cloud-3"></div>
+
+  <div class="header">
+    <div class="title">🚄 だいとくん<br>しんかんせん だいすき！</div>
+    <div class="subtitle">すきなしゃしんをみてみよう！</div>
+  </div>
+
+  <div class="filter-section">
+    <div class="filter-scroll">
+      <button class="filter-btn active" onclick="setFilter('all')" data-filter="all">🚄 ぜんぶ</button>
+      <button class="filter-btn" onclick="setFilter('hayabusa')" data-filter="hayabusa">🟢 はやぶさ</button>
+      <button class="filter-btn" onclick="setFilter('komachi')" data-filter="komachi">🔴 こまち</button>
+      <button class="filter-btn" onclick="setFilter('kagayaki')" data-filter="kagayaki">🔵 かがやき</button>
+      <button class="filter-btn" onclick="setFilter('hakutaka')" data-filter="hakutaka">🔵 はくたか</button>
+      <button class="filter-btn" onclick="setFilter('nozomi')" data-filter="nozomi">⚪ のぞみ</button>
+      <button class="filter-btn" onclick="setFilter('kodama')" data-filter="kodama">⚪ こだま</button>
+      <button class="filter-btn" onclick="setFilter('hikari')" data-filter="hikari">⚪ ひかり</button>
+      <button class="filter-btn" onclick="setFilter('tsubasa')" data-filter="tsubasa">🟣 つばさ</button>
+      <button class="filter-btn" onclick="setFilter('asama')" data-filter="asama">🔵 あさま</button>
+    </div>
+  </div>
+
+  <div class="card-container">
+    <div class="train-card" id="trainCard">
+      <div class="train-badge" id="trainBadge">🟢 はやぶさ</div>
+      <div class="photo-counter" id="photoCounter">1 / 1</div>
+
+      <div class="image-wrapper" onclick="nextPhoto()">
+        <div class="loading-overlay" id="loadingOverlay">
+          <div class="train-loader">🚄</div>
+          <div class="loading-text">よみこみちゅう...</div>
+        </div>
+        <img class="train-image loading" id="trainImage" src="" alt="新幹線の写真">
+      </div>
+
+      <div class="train-info">
+        <div class="train-name-ja" id="trainNameJa">はやぶさ (E5系)</div>
+        <div class="train-desc" id="trainDesc">とうほく・ほっかいどうしんかんせんをはしるみどりのしんかんせん！</div>
+      </div>
+
+      <div class="swipe-hint">👆 しゃしんをタップ または ← → スワイプ でつぎへ！</div>
+
+      <div class="buttons">
+        <button class="btn-next" onclick="nextPhoto()" id="btnNext">
+          つぎのしゃしん ▶
+        </button>
+        <button class="btn-save" onclick="savePhoto()" id="btnSave">
+          ❤️ ほぞん
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="favorites-section">
+    <div class="favorites-header" onclick="toggleFavorites()">
+      <div class="favorites-title">⭐ おきにいり</div>
+      <div class="favorites-count" id="favCount">0まい</div>
+    </div>
+    <div class="favorites-grid hidden" id="favoritesGrid">
+      <div class="fav-empty" id="favEmpty">まだおきにいりがないよ。❤️ほぞんをおしてみよう！</div>
+    </div>
+  </div>
+
+  <div class="track-decoration"></div>
+  <div class="toast" id="toast">❤️ おきにいりにほぞんしたよ！</div>
+
+  <script>
+    // ===== 新幹線データ（Wikimedia Commons CC BY-SA 4.0 ライセンス）=====
+    const trains = [
+      {
+        id: 'hayabusa',
+        name: '🟢 はやぶさ',
+        nameJa: 'はやぶさ (E5系)',
+        desc: 'とうほく・ほっかいどうしんかんせんをはしる、みどりのかっこいいしんかんせん！',
+        color: '#27ae60',
+        images: [
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Series-E5-U2_Hayabusa-30.jpg/1280px-Series-E5-U2_Hayabusa-30.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/6/66/Series-E5-U44_Hayabusa-2.jpg/1280px-Series-E5-U44_Hayabusa-2.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/6/62/JRE_E5_Hayabusa_Morioka_Station_2019-01-30.jpg/1280px-JRE_E5_Hayabusa_Morioka_Station_2019-01-30.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/E5_Shinkansen_to_Tokyo_at_Shin-Hakodate-Hokuto_Station.jpg/1280px-E5_Shinkansen_to_Tokyo_at_Shin-Hakodate-Hokuto_Station.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Shinkansen_train_Hayabusa_18.jpg/1280px-Shinkansen_train_Hayabusa_18.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/E5_Series_Shinkansen.JPG/1280px-E5_Series_Shinkansen.JPG',
+        ]
+      },
+      {
+        id: 'komachi',
+        name: '🔴 こまち',
+        nameJa: 'こまち (E6系)',
+        desc: 'あきたしんかんせんをはしる、あかくてかわいいしんかんせん！',
+        color: '#c0392b',
+        images: [
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Series-E6_Z14_Komachi.jpg/1280px-Series-E6_Z14_Komachi.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/E6_Series_Mini-shinkansen_EMU.jpg/1280px-E6_Series_Mini-shinkansen_EMU.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Series-E6_Z16_Komachi-11.jpg/1280px-Series-E6_Z16_Komachi-11.jpg',
+        ]
+      },
+      {
+        id: 'kagayaki',
+        name: '🔵 かがやき',
+        nameJa: 'かがやき (E7系)',
+        desc: 'ほくりくしんかんせんをはしる、しろとあおのきれいなしんかんせん！',
+        color: '#2471a3',
+        images: [
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Series-E7-F19.jpg/1280px-Series-E7-F19.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/E7_Series_Shinkansen_EMU.jpg/1280px-E7_Series_Shinkansen_EMU.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9f/Series-E7_F29_Tanigawa-410.jpg/1280px-Series-E7_F29_Tanigawa-410.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/E7_F1_nose_tabata_20140118.jpg/1280px-E7_F1_nose_tabata_20140118.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/3/30/E7_F12_Shin-Takaoka_20150314.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Asama_Shinkansen_at_Nagano_Station_20141207.jpg/1280px-Asama_Shinkansen_at_Nagano_Station_20141207.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/1/1f/E7_series_set_F6_20150207.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/JOETSU-Shinkansen_Type_E7.jpg/1280px-JOETSU-Shinkansen_Type_E7.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/Shinkansen_E7_series_passing_through_platforms_of_Ueda_Station.jpg/1280px-Shinkansen_E7_series_passing_through_platforms_of_Ueda_Station.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/9/90/J%C5%8Detsu_Shinkansen_E7_Series_Shinkansen_20191121_1.jpg/1280px-J%C5%8Detsu_Shinkansen_E7_Series_Shinkansen_20191121_1.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/8/89/J%C5%8Detsu_Shinkansen_E7_Series_Shinkansen_20191121_2.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/E7_series_F10_Tokyo_2016-04-12T09-05-42JST_0496.jpg/1280px-E7_series_F10_Tokyo_2016-04-12T09-05-42JST_0496.jpg',
+        ]
+      },
+      {
+        id: 'hakutaka',
+        name: '🔵 はくたか',
+        nameJa: 'はくたか (W7系)',
+        desc: 'かなざわ・つるがへむかうほくりくしんかんせん！かがやきとなかよし！',
+        color: '#1a6fa8',
+        images: [
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Series-E7-F36_Hakutaka.jpg/1280px-Series-E7-F36_Hakutaka.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/3/30/E7_F12_Shin-Takaoka_20150314.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/1/1f/E7_series_set_F6_20150207.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Series-E7-F19.jpg/1280px-Series-E7-F19.jpg',
+        ]
+      },
+      {
+        id: 'nozomi',
+        name: '⚪ のぞみ',
+        nameJa: 'のぞみ (N700系)',
+        desc: 'とうきょうからおおさか・はかたへいく、とてもはやいしんかんせん！',
+        color: '#2c3e50',
+        images: [
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/N700_Shinkansen_Nozomi.jpg/1280px-N700_Shinkansen_Nozomi.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/Shinkansen_N700_z15.jpg/1280px-Shinkansen_N700_z15.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/Nozomi_N700.JPG/1280px-Nozomi_N700.JPG',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/Shin-Kobe_Shinkansen_N700.jpg/1280px-Shin-Kobe_Shinkansen_N700.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Series-N700A-F20.jpg/1280px-Series-N700A-F20.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/Series-N700A-X38.jpg/1280px-Series-N700A-X38.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/3/37/JRC_N700_series_Z28.jpg/1280px-JRC_N700_series_Z28.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/JRW_N700_series_N3.jpg/1280px-JRW_N700_series_N3.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/201801_Nozomi_10_at_Shin-Osaka_Station.jpg/1280px-201801_Nozomi_10_at_Shin-Osaka_Station.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f2/Tokaido-Shinkansen-Tokyo-ShinOsaka---2025-02-15_002.jpg/1280px-Tokaido-Shinkansen-Tokyo-ShinOsaka---2025-02-15_002.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/f/fb/Shinkansen_Departing_%2853450174910%29.jpg/1280px-Shinkansen_Departing_%2853450174910%29.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Shinkansen_Arriving_%2853450174890%29.jpg/1280px-Shinkansen_Arriving_%2853450174890%29.jpg',
+        ]
+      },
+      {
+        id: 'kodama',
+        name: '⚪ こだま',
+        nameJa: 'こだま (500系)',
+        desc: 'とうかいどうしんかんせんをのんびりはしる、しろいしんかんせん！',
+        color: '#5d6d7e',
+        images: [
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/b/bd/Shinkansen_500_series_W2_formation.jpg/1280px-Shinkansen_500_series_W2_formation.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/500_series_Shinkansen_W1_train_set_at_Tokyo_Station_20080105.jpg/1280px-500_series_Shinkansen_W1_train_set_at_Tokyo_Station_20080105.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/JRW_WDT205_Shinkansen_series_500.jpg/1280px-JRW_WDT205_Shinkansen_series_500.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/JRW_500_series_shinkansen_set_W1.jpg/1280px-JRW_500_series_shinkansen_set_W1.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/f/fb/500_series_shinkansen_at_Kyoto.jpg/1280px-500_series_shinkansen_at_Kyoto.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/Shinkansen_500_set_V9_at_Okayama_Station.jpg/1280px-Shinkansen_500_set_V9_at_Okayama_Station.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/6/66/JR_West_500_series_shinkansen_set_V8_at_Hakata_Station_20200115.jpg/1280px-JR_West_500_series_shinkansen_set_V8_at_Hakata_Station_20200115.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/500-7000_Series_Shinkansen_EMU.jpg/1280px-500-7000_Series_Shinkansen_EMU.jpg',
+        ]
+      },
+      {
+        id: 'hikari',
+        name: '⚪ ひかり',
+        nameJa: 'ひかり (500系)',
+        desc: 'とがったかたちがかっこいい！はやくてかっこいいしんかんせん！',
+        color: '#6c5ce7',
+        images: [
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/500_Series_Shinkansen_JR_Shin-Osaka_Sta01bs5s2400.jpg/1280px-500_Series_Shinkansen_JR_Shin-Osaka_Sta01bs5s2400.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/HELLO_KITTY_500_Series_Shinkansen.jpg/1280px-HELLO_KITTY_500_Series_Shinkansen.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Shinkansen_Series_500_car_521-1_at_the_Kyoto_Railway_Museum.jpg/1280px-Shinkansen_Series_500_car_521-1_at_the_Kyoto_Railway_Museum.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/2/2c/Shinkansen_500-series_at_Shin-Yokohama.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/500_series_shinkansen_set_V2_at_Hakata_Station_20101118.jpg/1280px-500_series_shinkansen_set_V2_at_Hakata_Station_20101118.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/Shinkansen_500_at_Hiroshima_Station_2025-03-27.jpg/1280px-Shinkansen_500_at_Hiroshima_Station_2025-03-27.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/2/22/Shinkansen_Series_500_%288062065107%29.jpg',
+        ]
+      },
+      {
+        id: 'tsubasa',
+        name: '🟣 つばさ',
+        nameJa: 'つばさ (E3系)',
+        desc: 'やまがたしんかんせんをはしる、むらさきのかわいいしんかんせん！',
+        color: '#8e44ad',
+        images: [
+          'https://upload.wikimedia.org/wikipedia/commons/e/e4/Shinkansen-e3-tsubasa_colour.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Series-E3-2000_R67_Tsubasa.jpg/1280px-Series-E3-2000_R67_Tsubasa.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Series-E3-1000_L53_Tsubasa.jpg/1280px-Series-E3-1000_L53_Tsubasa.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/Shinkansen_E2_Yamabiko_and_E3_Tsubasa_coupling_%2836864586260%29.jpg/1280px-Shinkansen_E2_Yamabiko_and_E3_Tsubasa_coupling_%2836864586260%29.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/E3_Series_Tsubasa_Tokyo_Station.jpg/1280px-E3_Series_Tsubasa_Tokyo_Station.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/JRE_Shinkansen_E3_Tokyo_Station_2012-12-08.jpg/1280px-JRE_Shinkansen_E3_Tokyo_Station_2012-12-08.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/E3-2000_Shinkansen_at_Utsunomiya_Station.jpg/1280px-E3-2000_Shinkansen_at_Utsunomiya_Station.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/JR-East_E3-2000_L63_Tokyo_Station_20221116.jpg/1280px-JR-East_E3-2000_L63_Tokyo_Station_20221116.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/E3_series_Shinkansen_L68_train_set_at_Shinjo_20250426.jpg/1280px-E3_series_Shinkansen_L68_train_set_at_Shinjo_20250426.jpg',
+        ]
+      },
+      {
+        id: 'asama',
+        name: '🔵 あさま',
+        nameJa: 'あさま (E7系)',
+        desc: 'ながのへむかうほくりくしんかんせん！やまのけしきがきれい！',
+        color: '#16a085',
+        images: [
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Asama_Shinkansen_at_Nagano_Station_20141207.jpg/1280px-Asama_Shinkansen_at_Nagano_Station_20141207.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/Series-E7_Outside-LED_Asama603.jpg/1280px-Series-E7_Outside-LED_Asama603.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/0/01/E7_F4_Asama_522_Omiya_20140419.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/E7_F11_Asama_642_Omiya_20150626.jpg/1280px-E7_F11_Asama_642_Omiya_20150626.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Series-E7-F19.jpg/1280px-Series-E7-F19.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/E7_F1_nose_tabata_20140118.jpg/1280px-E7_F1_nose_tabata_20140118.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ee/Series-E7-F21.jpg/1280px-Series-E7-F21.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Ueda_Station_Platform_and_Shinkansen_E7_Series_2014-10-21.jpg/1280px-Ueda_Station_Platform_and_Shinkansen_E7_Series_2014-10-21.jpg',
+        ]
+      },
+    ];
+
+    // ===== 状態 =====
+    let currentFilter = 'all';
+    let filteredPhotos = [];
+    let currentIndex = 0;
+    let favorites = JSON.parse(localStorage.getItem('shinkansen_fav_v3') || '[]');
+    let isAnimating = false;
+    let favoritesOpen = false;
+
+    function buildFilteredPhotos() {
+      filteredPhotos = [];
+      const targetTrains = currentFilter === 'all' ? trains : trains.filter(t => t.id === currentFilter);
+      targetTrains.forEach(train => {
+        train.images.forEach((url) => {
+          filteredPhotos.push({
+            trainId: train.id,
+            name: train.name,
+            nameJa: train.nameJa,
+            desc: train.desc,
+            color: train.color,
+            url: url,
+          });
+        });
+      });
+      // シャッフル
+      for (let i = filteredPhotos.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [filteredPhotos[i], filteredPhotos[j]] = [filteredPhotos[j], filteredPhotos[i]];
+      }
+    }
+
+    function setFilter(filter) {
+      currentFilter = filter;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.filter === filter);
+      });
+      buildFilteredPhotos();
+      currentIndex = 0;
+      showPhoto(currentIndex);
+    }
+
+    function showPhoto(index, retryCount = 0) {
+      if (filteredPhotos.length === 0) return;
+      const photo = filteredPhotos[index];
+      const img = document.getElementById('trainImage');
+      const badge = document.getElementById('trainBadge');
+      const nameJa = document.getElementById('trainNameJa');
+      const desc = document.getElementById('trainDesc');
+      const counter = document.getElementById('photoCounter');
+      const loadingOverlay = document.getElementById('loadingOverlay');
+
+      badge.textContent = photo.name;
+      badge.style.background = `linear-gradient(135deg, ${photo.color}ee, ${photo.color}bb)`;
+      nameJa.textContent = photo.nameJa;
+      desc.textContent = photo.desc;
+      counter.textContent = `${index + 1} / ${filteredPhotos.length}`;
+
+      loadingOverlay.classList.remove('hidden');
+      img.classList.add('loading');
+
+      const newImg = new Image();
+      newImg.onload = () => {
+        img.src = newImg.src;
+        img.classList.remove('loading');
+        loadingOverlay.classList.add('hidden');
+        updateSaveButton();
+      };
+      newImg.onerror = () => {
+        // 読み込み失敗時は次の写真へ自動スキップ
+        if (retryCount < filteredPhotos.length - 1) {
+          const nextIdx = (index + 1) % filteredPhotos.length;
+          currentIndex = nextIdx;
+          showPhoto(nextIdx, retryCount + 1);
+        } else {
+          loadingOverlay.classList.add('hidden');
+        }
+      };
+      newImg.src = photo.url;
+      updateSaveButton();
+    }
+
+    function nextPhoto() {
+      if (isAnimating || filteredPhotos.length === 0) return;
+      isAnimating = true;
+      const card = document.getElementById('trainCard');
+      card.classList.add('slide-out');
+      setTimeout(() => {
+        card.classList.remove('slide-out');
+        currentIndex = (currentIndex + 1) % filteredPhotos.length;
+        showPhoto(currentIndex);
+        card.classList.add('slide-in');
+        setTimeout(() => {
+          card.classList.remove('slide-in');
+          isAnimating = false;
+        }, 350);
+      }, 280);
+    }
+
+    function updateSaveButton() {
+      if (filteredPhotos.length === 0) return;
+      const photo = filteredPhotos[currentIndex];
+      const btn = document.getElementById('btnSave');
+      const isSaved = favorites.some(f => f.url === photo.url);
+      btn.textContent = isSaved ? '✅ ほぞんずみ' : '❤️ ほぞん';
+      btn.classList.toggle('saved', isSaved);
+    }
+
+    function savePhoto() {
+      if (filteredPhotos.length === 0) return;
+      const photo = filteredPhotos[currentIndex];
+      const existingIndex = favorites.findIndex(f => f.url === photo.url);
+      if (existingIndex >= 0) {
+        favorites.splice(existingIndex, 1);
+        showToast('💔 おきにいりからけしたよ');
+      } else {
+        favorites.unshift({ url: photo.url, name: photo.name, nameJa: photo.nameJa, color: photo.color });
+        showToast('❤️ おきにいりにほぞんしたよ！');
+      }
+      localStorage.setItem('shinkansen_fav_v3', JSON.stringify(favorites));
+      updateSaveButton();
+      updateFavoritesGrid();
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2600);
+    }
+
+    function updateFavoritesGrid() {
+      const grid = document.getElementById('favoritesGrid');
+      const empty = document.getElementById('favEmpty');
+      const count = document.getElementById('favCount');
+      count.textContent = `${favorites.length}まい`;
+      empty.style.display = favorites.length === 0 ? 'block' : 'none';
+      Array.from(grid.children).forEach(child => { if (child !== empty) child.remove(); });
+      favorites.forEach((fav, idx) => {
+        const item = document.createElement('div');
+        item.className = 'fav-item';
+        item.innerHTML = `
+          <img src="${fav.url}" alt="${fav.nameJa}" loading="lazy" onerror="this.parentElement.style.display='none'">
+          <div class="fav-label">${fav.name}</div>
+          <button class="fav-remove" onclick="removeFavorite(${idx},event)">✕</button>
+        `;
+        item.addEventListener('click', (e) => {
+          if (e.target.classList.contains('fav-remove')) return;
+          viewFavorite(idx);
+        });
+        grid.appendChild(item);
+      });
+    }
+
+    function removeFavorite(idx, event) {
+      event.stopPropagation();
+      favorites.splice(idx, 1);
+      localStorage.setItem('shinkansen_fav_v3', JSON.stringify(favorites));
+      updateFavoritesGrid();
+      updateSaveButton();
+      showToast('💔 おきにいりからけしたよ');
+    }
+
+    function viewFavorite(idx) {
+      const fav = favorites[idx];
+      const found = filteredPhotos.findIndex(p => p.url === fav.url);
+      if (found >= 0) {
+        currentIndex = found;
+        showPhoto(currentIndex);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleFavorites() {
+      favoritesOpen = !favoritesOpen;
+      document.getElementById('favoritesGrid').classList.toggle('hidden', !favoritesOpen);
+    }
+
+    // スワイプ対応
+    let touchStartX = 0, touchStartY = 0;
+    document.getElementById('trainCard').addEventListener('touchstart', e => {
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+    document.getElementById('trainCard').addEventListener('touchend', e => {
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 45) nextPhoto();
+    }, { passive: true });
+
+    // キーボード
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextPhoto(); }
+      if (e.key === 's' || e.key === 'S') savePhoto();
+    });
+
+    // 初期化
+    buildFilteredPhotos();
+    showPhoto(0);
+    updateFavoritesGrid();
+  </script>
+</body>
+</html>
